@@ -41,6 +41,7 @@
       date: getTodayYYYYMMDD(),
       project: 'Japan Selection',
       showZeros: false,
+      autoCopyOnPlus: true,
       counts,
     };
   }
@@ -55,6 +56,7 @@
         date: typeof parsed.date === 'string' && parsed.date.trim() ? parsed.date : base.date,
         project: typeof parsed.project === 'string' ? parsed.project : base.project,
         showZeros: Boolean(parsed.showZeros),
+        autoCopyOnPlus: parsed.autoCopyOnPlus === undefined ? true : Boolean(parsed.autoCopyOnPlus),
         counts: { ...base.counts, ...(parsed.counts || {}) },
       };
     } catch {
@@ -110,6 +112,7 @@
   const filterTabs = document.querySelectorAll('.filter-tab');
 
   const showZerosToggle = document.getElementById('showZerosToggle');
+  const autoCopyToggle = document.getElementById('autoCopyToggle');
   const livePreviewText = document.getElementById('livePreviewText');
 
   const undoBtn = document.getElementById('undoBtn');
@@ -313,6 +316,7 @@
     taskDateInput.value = state.date;
     taskProjectInput.value = state.project;
     showZerosToggle.checked = state.showZeros;
+    if (autoCopyToggle) autoCopyToggle.checked = state.autoCopyOnPlus;
     renderMetrics(changedKey);
     renderOutcomesGrid();
   }
@@ -526,7 +530,19 @@
     if (!btn) return;
     const action = btn.dataset.action;
     const key = btn.dataset.key;
-    if (action === 'inc') adjustCount(key, 1);
+    if (action === 'inc') {
+      adjustCount(key, 1);
+      if (state.autoCopyOnPlus && key !== 'findContacts') {
+        const status = CALL_STATUSES.find((s) => s.key === key);
+        if (status) {
+          const dateStr = (state.date || getTodayYYYYMMDD()).trim();
+          const snippet = `${dateStr} ${status.label}`;
+          copyText(snippet).then((ok) => {
+            if (ok) showToast(`Copied: ${snippet}`);
+          });
+        }
+      }
+    }
     else if (action === 'dec') adjustCount(key, -1);
     else if (action === 'add5') adjustCount(key, 5);
     else if (action === 'add10') adjustCount(key, 10);
@@ -573,6 +589,15 @@
     saveState();
     livePreviewText.textContent = buildReportText();
   });
+
+  // Auto-copy on + Toggle
+  if (autoCopyToggle) {
+    autoCopyToggle.addEventListener('change', () => {
+      state.autoCopyOnPlus = autoCopyToggle.checked;
+      saveState();
+      showToast(state.autoCopyOnPlus ? 'Auto-copy on + enabled' : 'Auto-copy on + disabled');
+    });
+  }
 
   // Filter tabs
   filterTabs.forEach((tab) => {

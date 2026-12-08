@@ -144,9 +144,16 @@
             <h2 class="section-title">Log every call outcome</h2>
             <p class="section-subtitle">Each counter automatically rolls up into your Call total and Grand total.</p>
           </div>
-          <div class="filter-tabs" role="tablist" aria-label="Filter call outcomes">
-            <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All (12)</button>
-            <button type="button" class="filter-tab" data-filter="active" role="tab" aria-selected="false">Logged (<span id="loggedTabCount">0</span>)</button>
+          <div class="section-controls">
+            <label class="toggle-row toggle-pill">
+              <input type="checkbox" id="autoCopyToggle" checked />
+              <span class="toggle-box" aria-hidden="true"></span>
+              <span class="toggle-label">Auto-copy on <strong>+</strong></span>
+            </label>
+            <div class="filter-tabs" role="tablist" aria-label="Filter call outcomes">
+              <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All (12)</button>
+              <button type="button" class="filter-tab" data-filter="active" role="tab" aria-selected="false">Logged (<span id="loggedTabCount">0</span>)</button>
+            </div>
           </div>
         </div>
 
