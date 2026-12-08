@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230066FF'/%3E%3Cpath d='M7 21L13 11L18 18L22 13L25 21' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -41,6 +41,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" id="seeScriptBtn" class="btn btn-outline" title="Open call script">See Script</button>
         <button type="button" id="undoBtn" class="btn btn-ghost" title="Undo last change (Ctrl+Z)" disabled>Undo</button>
         <button type="button" id="resetBtn" class="btn btn-soft" title="Reset all counts">Reset</button>
         <button type="button" id="endDayTopBtn" class="btn btn-primary">End Day</button>
@@ -271,6 +272,66 @@
       <div class="modal-footer">
         <button type="button" id="clearHistoryBtn" class="btn btn-ghost">Clear All Logs</button>
         <button type="button" id="closeHistoryFooterBtn" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call Script Modal -->
+  <div class="modal-backdrop" id="scriptModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="scriptModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="scriptModalTitle">Call Script — Japan Selection</h3>
+          <p class="modal-subtitle">Quick reference while calling &middot; Press Esc or Close when done.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeScriptModalBtn" aria-label="Close script modal">&times;</button>
+      </div>
+
+      <div class="modal-body script-body" lang="th">
+        <div class="script-pitch">
+          <p class="script-lead">สวัสดีครับ ติดต่อจากงาน <strong>Japan Selection</strong> เป็นตัวแทนให้บริษัทญี่ปุ่น</p>
+          <p>ทางเราอยากเชิญชวนเข้าร่วมงาน <strong>Business matching</strong> <span class="script-cue">(ติดต่อฝ่ายไหนได้บ้าง)</span> <span class="script-cue">(ถามเมล &rarr; ชื่อ &rarr; ตำแหน่ง)</span></p>
+          <p>จัดที่ <strong>True digital park</strong> วันที่ <strong>28-29 มกราคม</strong></p>
+          <p>เป็นงานจัดแสดงและทดลองจัดจำหน่ายสินค้า จะมีบริษัทญี่ปุ่นประมาณ 7 บริษัทนำสินค้าหลากหลายประเภทมาจัดแสดงและทดลองจัดจำหน่าย</p>
+          <p>จุดประสงค์เพื่อให้ผู้ประกอบการชาวไทยได้พูดคุยกับผู้ประกอบการชาวญี่ปุ่น เผื่อสนใจเป็นตัวแทนจำหน่ายหรือโคลาโบเลชั่นกัน</p>
+        </div>
+
+        <h4 class="script-section-heading">สินค้าจากบริษัทญี่ปุ่นทั้ง 7 รายการ</h4>
+        <ol class="script-products">
+          <li>
+            <span class="script-num mono">01</span>
+            <span><strong>เครื่องดักแมลงสำหรับงานอุตสาหกรรม Blue Spider</strong> (ตั้งพื้นสูง 1.2 ม. ใช้ไฟ UV LED ดักแมลงวันและแมลงหวี่)</span>
+          </li>
+          <li>
+            <span class="script-num mono">02</span>
+            <span><strong>ร่มกันแดดอัตราสะท้อนความร้อน 75% MEDICA HEAT-SHIELD</strong> (ผลิตในญี่ปุ่น ระดับราคาสูง)</span>
+          </li>
+          <li>
+            <span class="script-num mono">03</span>
+            <span><strong>แผ่นรองพื้นรองเท้า MARINE CORE</strong> (แกนวัสดุที่ออกแบบให้ใช้นิ้วเท้าได้เต็มที่ พัฒนาโดยผู้ผลิตรองเท้าสตรี ไม่ใช่เครื่องมือแพทย์ เป็นสินค้าทั่วไป)</span>
+          </li>
+          <li>
+            <span class="script-num mono">04</span>
+            <span><strong>แปรงเก็บขนสัตว์เลี้ยง "Pakupaku Roller"</strong> / แปรงขัดเสื้อผ้า (แปรงมารยาท)</span>
+          </li>
+          <li>
+            <span class="script-num mono">05</span>
+            <span><strong>ที่ประคบอุ่นหู "Neochist"</strong> / ครีมใบบัวบก (CICA method) / แปรงล้างหน้า / "Power Bio" ป้องกันเชื้อรา / กระเป๋าสำหรับแฟนคลับ (muchumuchu) / ร่มกันแดดและสินค้า UV</span>
+          </li>
+          <li>
+            <span class="script-num mono">06</span>
+            <span><strong>สกินแคร์ผลิตในญี่ปุ่นสำหรับผิวแพ้ง่าย</strong> สินค้าหลักคือเจลเซรั่มออลอินวัน <strong>Puririn</strong> (ระดับราคาสูง)</span>
+          </li>
+          <li>
+            <span class="script-num mono">07</span>
+            <span><strong>แผ่นแขวนต้านเชื้อแบคทีเรีย กันเชื้อรา ดับกลิ่น "Kininaru Nioitori"</strong> (สำหรับห้องน้ำ ถังซักผ้า แอร์ รองเท้า สัตว์เลี้ยง ฯลฯ)</span>
+          </li>
+        </ol>
+      </div>
+
+      <div class="modal-footer">
+        <span class="footer-note">Press <code>Esc</code> to close quickly</span>
+        <button type="button" id="closeScriptFooterBtn" class="btn btn-primary">Close</button>
       </div>
     </div>
   </div>

@@ -116,6 +116,7 @@
   const autoCopyToggle = document.getElementById('autoCopyToggle');
   const livePreviewText = document.getElementById('livePreviewText');
 
+  const seeScriptBtn = document.getElementById('seeScriptBtn');
   const undoBtn = document.getElementById('undoBtn');
   const resetBtn = document.getElementById('resetBtn');
   const endDayTopBtn = document.getElementById('endDayTopBtn');
@@ -144,6 +145,11 @@
   const closeHistoryFooterBtn = document.getElementById('closeHistoryFooterBtn');
   const clearHistoryBtn = document.getElementById('clearHistoryBtn');
   const historyListEl = document.getElementById('historyList');
+
+  // Call Script Modal
+  const scriptModal = document.getElementById('scriptModal');
+  const closeScriptModalBtn = document.getElementById('closeScriptModalBtn');
+  const closeScriptFooterBtn = document.getElementById('closeScriptFooterBtn');
 
   const toastEl = document.getElementById('toast');
   let toastTimer = null;
@@ -521,6 +527,21 @@
     }
   }
 
+  function openScriptModal() {
+    lastFocusedEl = document.activeElement;
+    scriptModal.hidden = false;
+    activeModal = scriptModal;
+    closeScriptModalBtn.focus();
+  }
+
+  function closeScriptModal() {
+    scriptModal.hidden = true;
+    activeModal = null;
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+    }
+  }
+
   // ==========================================================================
   // Event Listeners
   // ==========================================================================
@@ -703,6 +724,16 @@
     showToast('All logs cleared');
   });
 
+  // Call Script modal events
+  if (seeScriptBtn) seeScriptBtn.addEventListener('click', openScriptModal);
+  if (closeScriptModalBtn) closeScriptModalBtn.addEventListener('click', closeScriptModal);
+  if (closeScriptFooterBtn) closeScriptFooterBtn.addEventListener('click', closeScriptModal);
+  if (scriptModal) {
+    scriptModal.addEventListener('click', (e) => {
+      if (e.target === scriptModal) closeScriptModal();
+    });
+  }
+
   // Keyboard shortcuts (Tab trap in modals, Ctrl+Z for Undo, Escape to close modals)
   document.addEventListener('keydown', (e) => {
     if (activeModal && e.key === 'Tab') {
@@ -712,6 +743,7 @@
     if (e.key === 'Escape') {
       if (!endModal.hidden) closeEndModal();
       if (!historyModal.hidden) closeHistoryModal();
+      if (scriptModal && !scriptModal.hidden) closeScriptModal();
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
       e.preventDefault();
       undoLast();
