@@ -22,6 +22,7 @@
     { key: 'willReplyEmail',    label: 'Will reply back to email', prefix: '➖Will reply back to email :' },
     { key: 'willReplyLine',     label: 'Will reply back to Line',  prefix: '➖Will reply back to Line :' },
     { key: 'willReplyPhone',    label: 'Will reply back to phone', prefix: '➖Will reply back to phone :' },
+    { key: 'appointment',       label: 'Appointment',              prefix: '➖Appointment:' },
   ];
 
   function getTodayYYYYMMDD() {
@@ -242,7 +243,7 @@
       : items;
 
     if (filtered.length === 0) {
-      outcomesGrid.innerHTML = `<div class="empty-filter-state">NO CALL OUTCOMES LOGGED YET — SWITCH TO "ALL (12)" TO START COUNTING.</div>`;
+      outcomesGrid.innerHTML = `<div class="empty-filter-state">NO CALL OUTCOMES LOGGED YET — SWITCH TO "ALL (${CALL_STATUSES.length})" TO START COUNTING.</div>`;
       return;
     }
 
