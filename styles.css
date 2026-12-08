@@ -52,7 +52,8 @@
   --radius-lg: 18px;
   --radius-pill: 999px;
 
-  --font-sans: 'DM Sans', 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'DM Sans', 'Sarabun', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-thai: 'Sarabun', 'Segoe UI', Tahoma, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -1097,6 +1098,11 @@ body {
   max-width: 680px;
 }
 
+.modal-script {
+  max-width: 960px;
+  width: 94vw;
+}
+
 @keyframes modalIn {
   from { opacity: 0; transform: translateY(10px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -1298,26 +1304,28 @@ body {
   overflow-y: auto;
 }
 
-/* Call Script Modal */
+/* Call Script Modal (Desktop-first large readable Thai typography) */
 .script-body {
-  max-height: 68vh;
+  font-family: var(--font-thai);
+  max-height: 76vh;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
+  padding: 22px 28px 26px;
 }
 
 .script-pitch {
   background: var(--bg-periwinkle-soft);
   border: 1px solid var(--blue-border-hover);
   border-radius: var(--radius-md);
-  padding: 16px 20px;
+  padding: 22px 26px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   color: var(--ink-primary);
-  font-size: 0.96rem;
-  line-height: 1.65;
+  font-size: 1.15rem;
+  line-height: 1.8;
 }
 
 .script-pitch p {
@@ -1325,24 +1333,26 @@ body {
 }
 
 .script-lead {
-  font-size: 1.04rem;
-  font-weight: 600;
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1.65;
 }
 
 .script-cue {
   display: inline-block;
   background: var(--bg-white);
   color: var(--blue-soft-text);
-  font-weight: 600;
-  font-size: 0.875rem;
-  padding: 1px 8px;
+  font-weight: 700;
+  font-size: 1.05rem;
+  padding: 2px 12px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--blue-border-hover);
+  margin: 2px 2px;
 }
 
 .script-section-heading {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1.18rem;
   font-weight: 700;
   color: var(--ink-primary);
 }
@@ -1353,31 +1363,31 @@ body {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
 .script-products li {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 16px;
+  padding: 16px 20px;
   background: var(--bg-cloud);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  border-radius: var(--radius-md);
+  font-size: 1.1rem;
+  line-height: 1.75;
   color: var(--ink-primary);
 }
 
 .script-num {
   flex-shrink: 0;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--blue-soft-text);
   background: var(--bg-periwinkle-soft);
-  padding: 3px 8px;
+  padding: 4px 11px;
   border-radius: var(--radius-pill);
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
 /* ==========================================================================
