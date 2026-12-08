@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taskflow — Daily Status Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230066FF'/%3E%3Cpath d='M7 21L13 11L18 18L22 13L25 21' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;0,9..40,800;1,9..40,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Clean SaaS Topbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M4 16L9.5 8L14 14L17.5 9.5L20 16" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="19" cy="6" r="2.2" fill="#0066FF"/>
+          </svg>
+        </div>
+        <span class="brand-name">taskflow</span>
+        <span class="live-clock mono" aria-label="Current time">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span id="liveTimestamp"></span>
+        </span>
+      </div>
+
+      <div class="task-meta-bar">
+        <label class="meta-field">
+          <span class="meta-label">Date</span>
+          <input type="text" id="taskDateInput" class="meta-input mono" maxlength="8" placeholder="YYYYMMDD" aria-label="Task date (YYYYMMDD)" />
+        </label>
+        <span class="meta-divider" aria-hidden="true"></span>
+        <label class="meta-field meta-field-wide">
+          <span class="meta-label">Project</span>
+          <input type="text" id="taskProjectInput" class="meta-input" placeholder="Japan Selection" aria-label="Project name" />
+        </label>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="undoBtn" class="btn btn-ghost" title="Undo last change (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="resetBtn" class="btn btn-soft" title="Reset all counts">Reset</button>
+        <button type="button" id="endDayTopBtn" class="btn btn-primary">End Day</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- Hero + Unified Floating KPI Panel (Maze-inspired white + soft periwinkle blue backdrop) -->
+    <section class="hero-section">
+      <div class="hero-arc" aria-hidden="true"></div>
+      <div class="container hero-grid">
+        <div class="hero-left">
+          <h1 class="hero-title">Move forward with<br />every daily task</h1>
+          <p class="hero-desc">
+            Track <strong>Find contacts</strong> and all <strong>12 call outcomes</strong> effortlessly.
+            Totals calculate in real time — press <strong>End Day</strong> to copy your formatted report in one click.
+          </p>
+          <div class="hero-cta-row">
+            <button type="button" id="endDayHeroBtn" class="btn btn-primary btn-lg">End Day &amp; Copy</button>
+            <button type="button" id="historyHeroBtn" class="btn btn-outline btn-lg">
+              View History (<span id="historyHeroCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <!-- Single Unified White KPI Board sitting over a decorative Periwinkle-Blue Backdrop -->
+        <div class="hero-showcase-wrap" aria-label="Primary daily metrics">
+          <div class="hero-showcase-backdrop" aria-hidden="true"></div>
+          <div class="kpi-board">
+            <!-- Row 1: Find Contacts (Interactive) -->
+            <div class="kpi-section kpi-section-featured" data-card="findContacts">
+              <div class="kpi-head">
+                <span class="kpi-pill pill-blue">FIND CONTACTS</span>
+                <span class="kpi-hint">Click number or +/&minus;</span>
+              </div>
+              <div class="kpi-main-row">
+                <input
+                  type="number"
+                  id="findContactsInput"
+                  class="kpi-number-input"
+                  min="0"
+                  value="0"
+                  aria-label="Find contacts count"
+                />
+                <div class="kpi-controls">
+                  <button type="button" class="step-btn step-minus" data-action="dec" data-key="findContacts" aria-label="Decrease Find contacts">&minus;</button>
+                  <button type="button" class="step-btn step-plus" data-action="inc" data-key="findContacts" aria-label="Increase Find contacts">+</button>
+                  <button type="button" class="step-btn step-quick" data-action="add5" data-key="findContacts" title="Add 5">+5</button>
+                  <button type="button" class="step-btn step-quick" data-action="add10" data-key="findContacts" title="Add 10">+10</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 2: Call Total & Grand Total Split -->
+            <div class="kpi-split">
+              <div class="kpi-section">
+                <div class="kpi-head">
+                  <span class="kpi-pill pill-slate">CALL TOTAL</span>
+                  <span class="kpi-auto-tag">Auto-sum</span>
+                </div>
+                <div class="kpi-big-val" id="callTotalDisplay">0</div>
+                <div class="kpi-sub" id="activeCategoriesText">0 / 12 outcomes logged</div>
+              </div>
+
+              <div class="kpi-section">
+                <div class="kpi-head">
+                  <span class="kpi-pill pill-green">TOTAL</span>
+                  <span class="check-badge" aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 20 20" fill="none">
+                      <path d="M5 10.5L8.5 14L15 7" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </span>
+                </div>
+                <div class="kpi-big-val kpi-val-blue" id="grandTotalDisplay">0</div>
+                <div class="kpi-sub" id="ratioBreakdownText">Find 0% &middot; Call 0%</div>
+              </div>
+            </div>
+
+            <!-- Row 3: Inline Ratio Progress Footer -->
+            <div class="kpi-progress-footer">
+              <div class="ratio-bar">
+                <div class="ratio-fill-find" id="ratioFindBar" style="width: 0%"></div>
+                <div class="ratio-fill-call" id="ratioCallBar" style="width: 0%"></div>
+              </div>
+              <div class="ratio-legend">
+                <span><i class="legend-dot dot-find"></i>Find contacts</span>
+                <span><i class="legend-dot dot-call"></i>Call outcomes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call Outcomes Section (12 Status Cards on Soft Cloud Band) -->
+    <section class="outcomes-section" aria-label="Call status breakdown">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">Log every call outcome</h2>
+            <p class="section-subtitle">Each counter automatically rolls up into your Call total and Grand total.</p>
+          </div>
+          <div class="filter-tabs" role="tablist" aria-label="Filter call outcomes">
+            <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">All (12)</button>
+            <button type="button" class="filter-tab" data-filter="active" role="tab" aria-selected="false">Logged (<span id="loggedTabCount">0</span>)</button>
+          </div>
+        </div>
+
+        <div class="outcomes-grid" id="outcomesGrid">
+          <!-- Rendered dynamically by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Full-Width Soft Periwinkle-Blue Report Band -->
+    <section class="report-band" aria-label="Report preview and export">
+      <div class="container report-grid">
+        <div class="report-left">
+          <h2 class="section-title">Ready to send to your manager</h2>
+          <p class="report-desc">
+            Your daily summary updates live as you count. Press <strong>End Day &amp; Copy Report</strong> when you're done to copy the exact formatted text.
+          </p>
+
+          <div class="report-options">
+            <label class="toggle-row">
+              <input type="checkbox" id="showZerosToggle" />
+              <span class="toggle-box" aria-hidden="true"></span>
+              <span class="toggle-label">Show <code>0</code> for empty items (unchecked = blank as template)</span>
+            </label>
+          </div>
+
+          <div class="report-actions">
+            <button type="button" id="endDayMainBtn" class="btn btn-primary btn-lg">End Day &amp; Copy Report</button>
+            <button type="button" id="historyBtn" class="btn btn-white btn-lg">
+              Saved Logs (<span id="historyCount">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="report-right">
+          <div class="preview-card">
+            <div class="preview-header">
+              <div class="preview-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="preview-title">Live Report Preview</span>
+              <button type="button" id="quickCopyBtn" class="btn-copy-inline">Copy</button>
+            </div>
+            <pre class="preview-code" id="livePreviewText"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean Minimal Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name-sm">taskflow</span>
+        <span class="footer-note">Daily Status Tracker &middot; Saved automatically in your browser</span>
+      </div>
+      <span class="footer-note">Pure HTML / CSS / JS</span>
+    </div>
+  </footer>
+
+  <!-- End Day Modal -->
+  <div class="modal-backdrop" id="endModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="endModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="endModalTitle">End of Day Summary</h3>
+          <p class="modal-subtitle">Review and copy your formatted report below.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeEndModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span class="modal-stat-label">Find contacts</span>
+          <span class="modal-stat-val" id="modalFindVal">0</span>
+        </div>
+        <div class="modal-stat">
+          <span class="modal-stat-label">Call total</span>
+          <span class="modal-stat-val" id="modalCallVal">0</span>
+        </div>
+        <div class="modal-stat modal-stat-accent">
+          <span class="modal-stat-label">Total</span>
+          <span class="modal-stat-val" id="modalTotalVal">0</span>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <textarea id="finalReportTextarea" class="report-textarea" readonly spellcheck="false" aria-label="Formatted end of day report"></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="saveHistoryBtn" class="btn btn-soft">Save to Log</button>
+        <div class="modal-footer-right">
+          <button type="button" id="newDayBtn" class="btn btn-outline">Start New Day</button>
+          <button type="button" id="copyFinalBtn" class="btn btn-primary">Copy to Clipboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="historyModalTitle">Saved Daily Reports</h3>
+          <p class="modal-subtitle">Copy or remove archived end-of-day summaries.</p>
+        </div>
+        <button type="button" class="modal-close" id="closeHistoryModalBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body history-list" id="historyList">
+        <!-- Populated by app.js -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="clearHistoryBtn" class="btn btn-ghost">Clear All Logs</button>
+        <button type="button" id="closeHistoryFooterBtn" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
