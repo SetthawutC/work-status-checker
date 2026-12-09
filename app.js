@@ -187,12 +187,19 @@
       `📲call  :${formatValue(callVal)}`,
       '',
       `✅ Total =${formatValue(totalVal)}`,
-      '',
     ];
 
+    const statusLines = [];
     for (const s of CALL_STATUSES) {
       const v = Number(state.counts[s.key]) || 0;
-      lines.push(`${s.prefix}${formatValue(v)}`);
+      if (v > 0 || state.showZeros) {
+        statusLines.push(`${s.prefix}${formatValue(v)}`);
+      }
+    }
+
+    if (statusLines.length > 0) {
+      lines.push('');
+      lines.push(...statusLines);
     }
 
     return lines.join('\n');
@@ -461,6 +468,30 @@
     }
   }
 
+  function parseCountsFromReport(reportText) {
+    const counts = createDefaultState().counts;
+    if (typeof reportText !== 'string') return counts;
+    const lines = reportText.split(/\r?\n/);
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      const findMatch = line.match(/Find contacts\s*:\s*(\d+)/i);
+      if (findMatch) {
+        counts.findContacts = Math.max(0, parseInt(findMatch[1], 10) || 0);
+        continue;
+      }
+      for (const s of CALL_STATUSES) {
+        if (line.startsWith(s.prefix) || line.toLowerCase().includes(s.label.toLowerCase() + ' :') || line.toLowerCase().includes(s.label.toLowerCase() + ':')) {
+          const numMatch = line.match(/:\s*(\d+)\s*$/);
+          if (numMatch) {
+            counts[s.key] = Math.max(0, parseInt(numMatch[1], 10) || 0);
+          }
+          break;
+        }
+      }
+    }
+    return counts;
+  }
+
   function saveCurrentToHistory() {
     const report = buildReportText();
     const entry = {
@@ -469,6 +500,7 @@
       date: state.date,
       project: state.project,
       total: getGrandTotal(),
+      counts: { ...state.counts },
       report,
     };
     historyList.unshift(entry);
@@ -477,6 +509,26 @@
     historyCount.textContent = historyList.length;
     if (historyHeroCount) historyHeroCount.textContent = historyList.length;
     showToast('Saved to daily log');
+  }
+
+  function loadHistoryEntryIntoEditor(entry) {
+    if (!entry) return;
+    if (getGrandTotal() > 0 && !confirm(`Load "${entry.date} ${entry.project || ''}" into the editor? Current counts will be replaced (you can Undo).`)) {
+      return;
+    }
+    pushUndoSnapshot();
+    const baseCounts = createDefaultState().counts;
+    const restoredCounts = entry.counts
+      ? { ...baseCounts, ...entry.counts }
+      : parseCountsFromReport(entry.report);
+
+    state.date = entry.date || getTodayYYYYMMDD();
+    state.project = typeof entry.project === 'string' ? entry.project : state.project;
+    state.counts = restoredCounts;
+    saveState();
+    closeHistoryModal();
+    renderAll();
+    showToast(`Loaded ${state.date} into editor`);
   }
 
   function renderHistoryModal() {
@@ -491,6 +543,7 @@
           <div class="history-item-head mono">
             <span>${entry.date} ${entry.project || ''} &middot; TOTAL ${entry.total}</span>
             <div class="history-item-actions">
+              <button type="button" class="btn-copy-inline btn-history-load" data-history-load="${entry.id}">Load / Edit</button>
               <button type="button" class="btn-copy-inline btn-history-copy" data-history-copy="${entry.id}">Copy</button>
               <button type="button" class="btn-copy-inline btn-history-del" data-history-del="${entry.id}">Delete</button>
             </div>
@@ -692,13 +745,17 @@
   });
 
   historyListEl.addEventListener('click', async (e) => {
+    const loadId = e.target.dataset.historyLoad;
     const copyId = e.target.dataset.historyCopy;
     const delId = e.target.dataset.historyDel;
-    if (copyId) {
+    if (loadId) {
+      const found = historyList.find((x) => String(x.id) === loadId);
+      loadHistoryEntryIntoEditor(found);
+    } else if (copyId) {
       const found = historyList.find((x) => String(x.id) === copyId);
       if (found) {
         const ok = await copyText(found.report);
-        showToast(ok ? 'ARCHIVED REPORT COPIED' : 'COPY FAILED');
+        showToast(ok ? 'Archived report copied' : 'Copy failed');
       }
     } else if (delId) {
       historyList = historyList.filter((x) => String(x.id) !== delId);

@@ -1256,6 +1256,18 @@ body {
   gap: 6px;
 }
 
+.btn-history-load {
+  background: var(--bg-periwinkle-soft);
+  border: 1px solid var(--blue-border-hover);
+  color: var(--blue-soft-text);
+}
+
+.btn-history-load:hover {
+  background: var(--blue-primary);
+  border-color: var(--blue-primary);
+  color: var(--ink-white);
+}
+
 .btn-history-copy {
   background: var(--bg-white);
   border: 1px solid var(--border-strong);
