@@ -375,22 +375,17 @@
   // Clipboard & Toast
   // ==========================================================================
 
-  async function copyText(text) {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch {
-      // Fallback below
-    }
+  function fallbackCopySync(text) {
+    const prevActive = document.activeElement;
     const ta = document.createElement('textarea');
     ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
+    ta.setAttribute('readonly', '');
+    ta.style.cssText =
+      'position:fixed;top:0;left:0;width:2em;height:2em;padding:0;border:none;outline:none;box-shadow:none;background:transparent;opacity:0;pointer-events:none;';
     document.body.appendChild(ta);
-    ta.focus();
+    ta.focus({ preventScroll: true });
     ta.select();
+    ta.setSelectionRange(0, text.length);
     let ok = false;
     try {
       ok = document.execCommand('copy');
@@ -398,7 +393,37 @@
       ok = false;
     }
     document.body.removeChild(ta);
+    if (prevActive && typeof prevActive.focus === 'function' && document.contains(prevActive)) {
+      prevActive.focus({ preventScroll: true });
+    }
     return ok;
+  }
+
+  async function copyText(text) {
+    if (!text) return false;
+
+    // If Clipboard API is unavailable or tab isn't focused yet, run synchronous fallback immediately
+    if (!navigator.clipboard || !window.isSecureContext || !document.hasFocus()) {
+      return fallbackCopySync(text);
+    }
+
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      return fallbackCopySync(text);
+    }
+  }
+
+  function flashButtonCopied(btn, originalLabel) {
+    if (!btn) return;
+    const prev = originalLabel || btn.dataset.origLabel || btn.textContent;
+    btn.dataset.origLabel = prev;
+    btn.textContent = 'Copied ✓';
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.textContent = prev;
+    }, 1500);
   }
 
   function showToast(msg) {
@@ -455,7 +480,7 @@
 
     if (autoCopy) {
       copyText(report).then((ok) => {
-        if (ok) showToast('Report copied to clipboard');
+        showToast(ok ? 'Report copied to clipboard' : 'Copy blocked — press Ctrl+C');
       });
     }
   }
@@ -610,7 +635,7 @@
           const dateStr = (state.date || getTodayYYYYMMDD()).trim();
           const snippet = `${dateStr} ${status.label}`;
           copyText(snippet).then((ok) => {
-            if (ok) showToast(`Copied: ${snippet}`);
+            showToast(ok ? `Copied: ${snippet}` : 'Copy blocked by browser — try again');
           });
         }
       }
@@ -700,19 +725,26 @@
     showToast('ALL COUNTS RESET');
   });
 
-  // End Day triggers
-  endDayTopBtn.addEventListener('click', () => openEndModal(false));
+  // End Day triggers (all auto-copy report on open)
+  endDayTopBtn.addEventListener('click', () => openEndModal(true));
   if (endDayHeroBtn) endDayHeroBtn.addEventListener('click', () => openEndModal(true));
   endDayMainBtn.addEventListener('click', () => openEndModal(true));
 
   quickCopyBtn.addEventListener('click', async () => {
     const ok = await copyText(buildReportText());
-    showToast(ok ? 'COPIED TO CLIPBOARD' : 'COPY FAILED — SELECT MANUALLY');
+    if (ok) flashButtonCopied(quickCopyBtn, 'Copy');
+    showToast(ok ? 'Copied to clipboard' : 'Copy failed — select manually');
   });
 
   copyFinalBtn.addEventListener('click', async () => {
-    const ok = await copyText(finalReportTextarea.value);
-    showToast(ok ? 'COPIED TO CLIPBOARD' : 'COPY FAILED — SELECT MANUALLY');
+    let ok = await copyText(finalReportTextarea.value);
+    if (!ok) {
+      finalReportTextarea.focus();
+      finalReportTextarea.select();
+      try { ok = document.execCommand('copy'); } catch { ok = false; }
+    }
+    if (ok) flashButtonCopied(copyFinalBtn, 'Copy to Clipboard');
+    showToast(ok ? 'Copied to clipboard' : 'Copy failed — press Ctrl+C');
   });
 
   saveHistoryBtn.addEventListener('click', saveCurrentToHistory);
@@ -745,20 +777,21 @@
   });
 
   historyListEl.addEventListener('click', async (e) => {
-    const loadId = e.target.dataset.historyLoad;
-    const copyId = e.target.dataset.historyCopy;
-    const delId = e.target.dataset.historyDel;
-    if (loadId) {
-      const found = historyList.find((x) => String(x.id) === loadId);
+    const loadBtn = e.target.closest('[data-history-load]');
+    const copyBtn = e.target.closest('[data-history-copy]');
+    const delBtn = e.target.closest('[data-history-del]');
+    if (loadBtn) {
+      const found = historyList.find((x) => String(x.id) === loadBtn.dataset.historyLoad);
       loadHistoryEntryIntoEditor(found);
-    } else if (copyId) {
-      const found = historyList.find((x) => String(x.id) === copyId);
+    } else if (copyBtn) {
+      const found = historyList.find((x) => String(x.id) === copyBtn.dataset.historyCopy);
       if (found) {
         const ok = await copyText(found.report);
+        if (ok) flashButtonCopied(copyBtn, 'Copy');
         showToast(ok ? 'Archived report copied' : 'Copy failed');
       }
-    } else if (delId) {
-      historyList = historyList.filter((x) => String(x.id) !== delId);
+    } else if (delBtn) {
+      historyList = historyList.filter((x) => String(x.id) !== delBtn.dataset.historyDel);
       saveHistory(historyList);
       historyCount.textContent = historyList.length;
       if (historyHeroCount) historyHeroCount.textContent = historyList.length;
