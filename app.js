@@ -258,12 +258,9 @@
         const activeClass = item.value > 0 ? 'has-value' : '';
         return `
           <article class="outcome-card ${activeClass}" data-card="${item.key}">
-            <div>
-              <div class="outcome-top">
-                <span class="mono outcome-index">[ ${item.indexStr} ]</span>
-                <span class="outcome-dot" aria-hidden="true"></span>
-              </div>
+            <div class="outcome-top">
               <div class="outcome-name">${item.label}</div>
+              <span class="outcome-dot" aria-hidden="true"></span>
             </div>
             <div class="outcome-bottom">
               <input

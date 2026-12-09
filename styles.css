@@ -731,18 +731,18 @@ body {
 .outcomes-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  gap: 12px;
 }
 
 .outcome-card {
   background: var(--bg-white);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  padding: 20px 22px;
+  padding: 15px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
   box-shadow: var(--shadow-sm);
   transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
 }
@@ -762,25 +762,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 6px;
-}
-
-.outcome-index {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--ink-muted);
-  background: var(--bg-cloud);
-  padding: 3px 10px;
-  border-radius: var(--radius-pill);
-}
-
-.outcome-card.has-value .outcome-index {
-  background: var(--bg-periwinkle-soft);
-  color: var(--blue-soft-text);
+  gap: 10px;
 }
 
 .outcome-dot {
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-radius: 50%;
@@ -794,10 +780,11 @@ body {
 }
 
 .outcome-name {
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 700;
   color: var(--ink-primary);
   letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 
 .outcome-bottom {
@@ -805,7 +792,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
+  padding-top: 10px;
   border-top: 1px solid var(--border-subtle);
 }
 
