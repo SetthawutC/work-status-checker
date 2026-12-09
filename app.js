@@ -17,6 +17,7 @@
     { key: 'sendLineAgain',     label: 'Send Line Again',          prefix: '➖Send Line Again :' },
     { key: 'nobodyReceived',    label: 'Nobody received',          prefix: '➖Nobody received :' },
     { key: 'sendEmail',         label: 'Send Email',               prefix: '➖Send Email :' },
+    { key: 'sendEmailNotCall',  label: 'Send Email (Not Call)',    prefix: '➖Send Email (Not Call) :' },
     { key: 'sendLine',          label: 'Send Line',                prefix: '➖Send Line :' },
     { key: 'sendFacebook',      label: 'Send Facebook',            prefix: '➖Send Facebook :' },
     { key: 'willReplyEmail',    label: 'Will reply back to email', prefix: '➖Will reply back to email :' },
