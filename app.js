@@ -23,6 +23,7 @@
     { key: 'willReplyEmail',    label: 'Will reply back to email', prefix: '➖Will reply back to email :' },
     { key: 'willReplyLine',     label: 'Will reply back to Line',  prefix: '➖Will reply back to Line :' },
     { key: 'willReplyPhone',    label: 'Will reply back to phone', prefix: '➖Will reply back to phone :' },
+    { key: 'willContactBack',   label: 'Will Contact Back',        prefix: '➖Will Contact Back :' },
     { key: 'appointment',       label: 'Appointment',              prefix: '➖Appointment:' },
   ];
 
